@@ -18,6 +18,8 @@ model User {
   name     String
   password String
   role     Role   @default(PATRON)
+    borrowRequests BorrowRequest[]
+      bookings       Booking[]
 }
 
 model Genre {
@@ -36,4 +38,52 @@ model Book {
   availableCopies Int    @default(1)
   genreId         Int
   genre           Genre  @relation(fields: [genreId], references: [id])
+    borrowRequests BorrowRequest[]
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model Space {
+  id       Int       @id @default(autoincrement())
+  name     String
+  bookings Booking[]
+}
+
+model Booking {
+  id        Int           @id @default(autoincrement())
+  userId    Int
+  spaceId   Int
+  date      String
+  startTime String
+  endTime   String
+  status    BookingStatus @default(CONFIRMED)
+  user      User          @relation(fields: [userId], references: [id])
+  space     Space         @relation(fields: [spaceId], references: [id])
+}
+
+enum BorrowStatus {
+  REQUESTED
+  APPROVED
+  BORROWED
+  RETURNED
+  OVERDUE
+  CANCELLED
+}
+
+model BorrowRequest {
+  id          Int          @id @default(autoincrement())
+  userId      Int
+  bookId      Int
+  bookTitle   String
+  bookAuthor  String
+  status      BorrowStatus @default(REQUESTED)
+  requestDate DateTime     @default(now())
+  dueDate     DateTime?
+  returnDate  DateTime?
+  fineAmount  Float        @default(0)
+  user        User         @relation(fields: [userId], references: [id])
+  book        Book         @relation(fields: [bookId], references: [id])
 }

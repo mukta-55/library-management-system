@@ -87,6 +87,19 @@ async function main() {
     }
   }
 
+  const spaces = [
+    { id: 1, name: 'Room A (4 seats)' },
+    { id: 2, name: 'Room B (6 seats)' },
+    { id: 3, name: 'Study Pod (2 seats)' },
+  ];
+
+  for (const space of spaces) {
+    await prisma.space.upsert({
+      where: { id: space.id },
+      update: {},
+      create: space,
+    });
+  }
   const genreCount = await prisma.genre.count();
   const bookCount = await prisma.book.count();
   console.log(`Seeded ${genreCount} genres and ${bookCount} books.`);
