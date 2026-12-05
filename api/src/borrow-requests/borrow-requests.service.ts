@@ -46,6 +46,12 @@ export class BorrowRequestsService {
       orderBy: { requestDate: 'desc' },
     });
   }
+  findMine(userId: number) {
+    return this.prisma.borrowRequest.findMany({
+      where: { userId },
+      orderBy: { requestDate: 'desc' },
+    });
+  }
 
   async update(id: number, dto: UpdateBorrowRequestDto) {
     const request = await this.prisma.borrowRequest.findUnique({

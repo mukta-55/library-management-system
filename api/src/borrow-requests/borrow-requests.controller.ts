@@ -28,6 +28,11 @@ export class BorrowRequestsController {
   ) {
     return this.borrowRequestsService.create(req.user.userId, dto);
   }
+  @Get('borrow-requests/mine')
+  @UseGuards(JwtAuthGuard)
+  findMine(@Req() req: { user: { userId: number } }) {
+    return this.borrowRequestsService.findMine(req.user.userId);
+  }
 
   @Get('admin/borrow-requests')
   @UseGuards(JwtAuthGuard, RolesGuard)
