@@ -6,6 +6,7 @@ import RegisterPage from "./pages/RegisterPage.jsx";
 import SpaceBookingPage from "./pages/SpaceBookingPage.jsx";
 import ReadingListPage from "./pages/ReadingListPage.jsx";
 import MyBorrowRequestsPage from "./pages/MyBorrowRequestsPage.jsx";
+import AdminBorrowRequests from "./pages/admin/AdminBorrowRequests.jsx";
 import Navbar from "./components/Navbar.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import { ReadingListProvider } from "./context/ReadingListContext.jsx";
@@ -33,6 +34,14 @@ function App() {
           element={
             <ProtectedRoute>
               <MyBorrowRequestsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/borrow-requests"
+          element={
+            <ProtectedRoute role="LIBRARIAN">
+              <AdminBorrowRequests />
             </ProtectedRoute>
           }
         />
