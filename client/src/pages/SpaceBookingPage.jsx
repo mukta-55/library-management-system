@@ -1,4 +1,6 @@
 import { useState } from "react";
+import axios from "axios";
+import { authHeaders } from "../utils/auth";
 
 const SPACES = [
   { id: "1", name: "Room A (4 seats)" },
@@ -13,14 +15,39 @@ export default function SpaceBookingPage() {
     startTime: "",
     endTime: "",
   });
+  const [submitting, setSubmitting] = useState(false);
+  const [message, setMessage] = useState(null);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // The booking API with conflict-checking arrives next week.
+    setSubmitting(true);
+    setMessage(null);
+    try {
+      await axios.post(
+        `${import.meta.env.VITE_API_URL}/bookings`,
+        { ...form, spaceId: Number(form.spaceId) },
+        { headers: authHeaders() },
+      );
+      setMessage({ type: "success", text: "Booking confirmed." });
+    } catch (err) {
+      const status = err.response?.status;
+      const detail = err.response?.data?.message;
+      let text = "Booking failed. Please try again.";
+      if (status === 409) {
+        text = "That space is already booked for the selected time.";
+      } else if (status === 401) {
+        text = "Your session has expired. Please log in again.";
+      } else if (status === 400 || status === 404) {
+        text = Array.isArray(detail) ? detail.join(", ") : detail || text;
+      }
+      setMessage({ type: "error", text });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -65,9 +92,23 @@ export default function SpaceBookingPage() {
           required
           className="rounded border p-2"
         />
-        <button type="submit" className="rounded bg-blue-600 p-2 text-white">
-          Request Booking
+        <button
+          type="submit"
+          disabled={submitting}
+          className="rounded bg-blue-600 p-2 text-white disabled:opacity-50"
+        >
+          {submitting ? "Booking..." : "Request Booking"}
         </button>
+        {message && (
+          <p
+            role="status"
+            className={
+              message.type === "success" ? "text-green-700" : "text-red-600"
+            }
+          >
+            {message.text}
+          </p>
+        )}
       </form>
     </div>
   );
